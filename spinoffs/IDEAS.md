@@ -1,0 +1,109 @@
+# Spinoff ideas
+
+Side projects that build on Fading the Shock. Each idea gets its own folder under `spinoffs/`.
+Spinoffs never edit the team's code (`src/fts/`) or the completed analysis (`full-analysis/`);
+they import from them read-only, like `news_link/` does.
+
+**Before you start one:** read the results section of [full-analysis/README.md](../full-analysis/README.md)
+and the threats in [docs/evaluation/REVIEW.md](../docs/evaluation/REVIEW.md). Mark the idea as
+claimed in the table below, in your first commit, so two agents don't build the same thing.
+
+## What we already know (the starting point for every idea)
+
+- **The bounce is real, but costs eat it.** Fading a >10pp/hour shock (Strategy A) is positive before
+  costs in all eight samples (+0.5 to +3.6c per contract), and negative after the spread and fees in all
+  eight (−0.4 to −3.5c). The average spread paid is about 3c.
+- **Waiting makes things worse.** About 45% of the 6-hour bounce happens by minute 30.
+- **One rule passed a blind test:** politics, spread ≤ 2c at detection: +1.30c, clustered t 2.76.
+  But it is fragile (it fails with a 2c spread floor), it is shrinking by year
+  (2024 +3.06c, 2025 +1.38c, 2026 +0.66c), and it uses a trade-based spread estimate that may be
+  too low by chance (REVIEW.md, threat 1).
+
+## Rules that still apply
+
+- **No look-ahead.** A decision at time t may use only data up to t.
+- **The team's test period is sealed** (CLAUDE.md). Spinoffs work on the full-analysis samples or on
+  data collected live from now on, never on the team's sealed test set.
+- Don't invent Polymarket, Kalshi or other API endpoints or field names. If unsure, write a small
+  probe script first and record what you found.
+- Log every variant you try. Treat a result as development, not confirmation, unless the rule was
+  written down before the data was looked at.
+
+## Status
+
+| # | Idea | Folder | Status |
+|---|---|---|---|
+| — | Link shocks to news headlines | `news_link/` | Prototype exists |
+| 1 | Maker fade: post the fade instead of crossing the spread | `maker_fade/` | **In progress** |
+| 2 | Live order books to check blind test 2 | — | Open |
+| 3 | Weather shocks vs forecast-model release times | — | Open |
+| 4 | Who causes shocks (wallet-level) | — | Open |
+| 5 | Why the edge is shrinking | — | Open |
+| 6 | Polymarket vs Kalshi | — | Open |
+
+## The ideas
+
+### 1. Maker fade: post the fade instead of crossing the spread
+
+**Question.** The bounce exists and the spread kills it. If you post a resting limit order at the
+price you would fade at, and earn the spread instead of paying it, does the fade make money?
+
+**Method.** Simulate fills from historical trades. After a shock at t0, rest a buy order for the
+fading token at a limit price. Count it as filled when a later trade prints at or through that price.
+Exit on the full analysis's 6-hour horizon. Compare against Strategy A as a taker on the same shocks.
+
+**What to measure.** Fill rate, P&L per fill, and **adverse selection**: are fills concentrated in
+shocks that keep going? A maker gets filled exactly when someone wants to trade against them.
+
+**Pitfalls.** Queue position is unknown, so "a trade printed at my price" overstates fills. Also
+test a stricter rule where a trade must print *through* the limit, and check the gap between
+the two. Fees differ for makers and takers (PROBE_FINDINGS.md: takers only), so state the fee assumption.
+
+### 2. Live order books to check blind test 2
+
+**Question.** Do live politics books really quote ≤ 2c at the moment a shock fires? Blind test 2's
+edge exists only if they do (REVIEW.md, threat 1).
+
+**Method.** Run P1's `record_books` (`src/fts/data/pipeline.py`) on politics markets for two to four
+weeks. Detect shocks live from the recorded mids, log the real quoted spread and depth at detection,
+and paper-trade the blind-test-2 rule forward. Write the rule down before recording starts.
+
+**Why it's cheap.** The recorder exists, and the data is new, so it doesn't touch any sealed set.
+
+### 3. Weather shocks vs forecast-model release times
+
+**Question.** In daily temperature markets, is a shock that comes just after a forecast-model run
+information, and one between runs noise? Prediction: between-run shocks revert more.
+
+**Method.** Model runs come on a fixed schedule (00z/06z/12z/18z), which gives an objective information
+clock with no news matching. Label each weather shock by the minutes since the last run's data became
+available, and compare bounce sizes. The weather sample (57 cities) is in `full-analysis/`.
+
+**Pitfall.** Run times aren't when the data becomes public. Probe a forecast source (e.g. Open-Meteo)
+for actual availability times before relying on them.
+
+### 4. Who causes shocks (wallet-level)
+
+**Question.** Do shocks driven by one fresh or small wallet revert more than shocks driven by wallets
+with a good track record?
+
+**Method.** Polymarket trades carry a wallet address. Score wallets on their past trades only (no
+look-ahead), then split shocks by who traded most of the shock's volume. This is a wallet-level
+version of flow coherence (FC_h in CLAUDE.md), and it overlaps with P2's arbitrage-bundle detection.
+
+### 5. Why the edge is shrinking
+
+**Question.** The politics edge fell from +3.1c (2024) to +0.7c (2026). Is that competition?
+
+**Method.** By year: count arbitrage bundles and distinct fast-reacting wallets, and measure how quickly
+event sums are restored after a shock (restoration share R in CLAUDE.md). If competition explains the
+decay, it's a market-efficiency story even without a trading rule.
+
+### 6. Polymarket vs Kalshi
+
+**Question.** For events listed on both venues, does a shock on one venue that doesn't appear on the
+other revert more? It's the coherence idea across venues instead of across legs.
+
+**Method.** Match events across the venues, pull both price histories, and compute a cross-venue
+coherence ratio. This needs the most setup. Kalshi's API hasn't been probed yet, so start with a
+probe script.
