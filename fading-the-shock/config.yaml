@@ -1,0 +1,69 @@
+# Every parameter lives here. Change values freely on your branch while
+# exploring; changing a KEY (adding/removing/renaming) needs team agreement.
+
+data:
+  source: synthetic        # synthetic until gate G1 (data frozen), then: real
+  real_dir: data/real      # P1 writes releases here: data/real/<release>/<name>.parquet
+  release: v1
+  out_dir: data/out        # role outputs (shocks, trade logs) go here
+
+universe:
+  min_legs: 3
+  min_volume_usd: 50000    # starting value, P1 tunes after D1
+
+shock:
+  window_min: 60
+  k_logodds: 0.4
+  min_abs_move: 0.03       # 3pp floor
+  price_min: 0.03
+  price_max: 0.97
+  exclude_last_hours: 48
+  cooldown_hours: 6
+  slow_shock_min: 15       # duration above this = "slow" shock
+
+coherence:
+  horizons_min: [1, 5, 15, 60]
+  min_leg_price: 0.03      # legs below this go to tail_move, not CR
+  reverted_tol: 0.01       # CR missing if shocked leg back within 1pp
+  threshold: 0.3           # E and F trade when CR_5 < threshold
+
+restoration:
+  peak_search_min: 15
+  end_fraction: 0.25
+  max_hours: 6
+  min_peak_dev: 0.01       # below this the event sum never deviated: R missing
+
+arbitrage:
+  min_leg_share: 0.8
+  max_block_gap: 2
+  min_bundles_for_arb_wallet: 10
+
+exhaustion:
+  window_min: 10
+  max_dz_frac_of_k: 0.1
+  max_wait_hours: 3
+
+strategies:
+  delay_B_min: 30
+  delay_A5_min: 5
+
+exits:
+  horizon_hours: 6
+  retrace_target: 0.5
+  stop_extension: 0.5
+  confirm_move: 0.05
+
+execution:
+  depth_cap: 0.25
+  entry_delay_s: 0
+  cost_multiples: [1, 2, 3]
+  # Placeholder fee shape until P1 confirms Polymarket's formula (task D6):
+  # fee per share = fee_rate * p * (1 - p), with fee_rate from fees.csv
+  fee_formula: p_one_minus_p
+
+evaluation:
+  train_end: null          # P4 sets this in E1 (a timestamp); everything after is test
+  holdout_category: null   # P4 sets this in E1
+  params_locked: false     # P4 flips to true at gate G3, together with git tag params-locked
+  bootstrap_reps: 2000
+  seed: 0
