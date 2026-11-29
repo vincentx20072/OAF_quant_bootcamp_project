@@ -37,7 +37,7 @@ claimed in the table below, in your first commit, so two agents don't build the 
 | 1 | Maker fade: post the fade instead of crossing the spread | `maker_fade/` | Done: **doesn't work** (adverse selection; see its README) |
 | 2 | Live order books to check blind test 2 | `live_books/` | **In progress** (claimed 2026-11-29) |
 | 3 | Weather shocks vs forecast-model release times | — | Open |
-| 4 | Who causes shocks (wallet-level) | — | Open |
+| 4 | Who causes shocks (wallet-level) | `wallets/` | **In progress** (claimed 2026-11-29, design committed) |
 | 5 | Why the edge is shrinking | — | Open |
 | 6 | Polymarket vs Kalshi | — | Open |
 | 7 | Weather measurement-day shocks vs station observation times | — | Open |
