@@ -40,7 +40,7 @@ claimed in the table below, in your first commit, so two agents don't build the 
 | 4 | Who causes shocks (wallet-level) | `wallets/` | **In progress** (claimed 2026-11-29, design committed) |
 | 5 | Why the edge is shrinking | — | Open |
 | 6 | Polymarket vs Kalshi | — | Open |
-| 7 | Weather measurement-day shocks vs station observation times | — | Open |
+| 7 | Weather measurement-day shocks vs station observation times | `station_clock/` | **In progress** (claimed 2026-11-29) |
 
 ## The ideas
 
