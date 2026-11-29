@@ -6,6 +6,22 @@ data:
   real_dir: data/real      # P1 writes releases here: data/real/<release>/<name>.parquet
   release: v1
   out_dir: data/out        # role outputs (shocks, trade logs) go here
+  # --- P1 pull settings (new keys, proposed on p1-data; need team OK) ---
+  raw_dir: data/raw        # P1's resumable caches (gitignored with the rest of data/)
+  end_date_min: "2024-01-01"   # events whose scheduled end falls in this window
+  end_date_max: "2026-11-01"
+  events_page_limit: 100       # Gamma /events/keyset page size
+  trades_page_limit: 1000      # Data API /v2/trades page size (API maximum)
+  max_trade_pages: 3000        # per leg; newest-first, so a cap drops the earliest trades
+  history_chunk_days: 14       # CLOB /prices-history rejects ranges of 30 days
+  history_fidelity_min: 1
+  sleep_s: 0.0                 # politeness delay between requests
+  category_tags: [Geopolitics, Politics, Sports, Crypto, Finance, Economy,
+                  Tech, Culture, Weather]   # first tag found (in this order) names the category
+  spread_buckets: [0.0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 1.0]
+  recorder_interval_s: 300      # 5 min: ~7k books/snapshot, ~0.17 GB/day (1 min would be ~0.84 GB/day)
+  recorder_batch: 500          # tokens per POST /books request (500 tested: ~0.3 s)
+  recorder_flush_every: 10     # snapshots per parquet file
 
 universe:
   min_legs: 3
@@ -59,7 +75,8 @@ execution:
   cost_multiples: [1, 2, 3]
   # Placeholder fee shape until P1 confirms Polymarket's formula (task D6):
   # fee per share = fee_rate * p * (1 - p), with fee_rate from fees.csv
-  fee_formula: p_one_minus_p
+  fee_formula: p_one_minus_p   # confirmed (D6): fee = shares x rate x p x (1-p), takers only;
+                               # rate = Gamma market feeSchedule.rate (NOT takerBaseFee, which is 1000 everywhere)
 
 evaluation:
   train_end: null          # P4 sets this in E1 (a timestamp); everything after is test
