@@ -34,7 +34,7 @@ claimed in the table below, in your first commit, so two agents don't build the 
 | # | Idea | Folder | Status |
 |---|---|---|---|
 | — | Link shocks to news headlines | `news_link/` | Prototype exists |
-| 1 | Maker fade: post the fade instead of crossing the spread | `maker_fade/` | **In progress** |
+| 1 | Maker fade: post the fade instead of crossing the spread | `maker_fade/` | **In progress** (design committed) |
 | 2 | Live order books to check blind test 2 | — | Open |
 | 3 | Weather shocks vs forecast-model release times | — | Open |
 | 4 | Who causes shocks (wallet-level) | — | Open |
