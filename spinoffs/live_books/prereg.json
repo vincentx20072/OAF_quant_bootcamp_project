@@ -1,0 +1,44 @@
+{
+  "registered_at_utc": "2026-11-29T17:36:51.603567+00:00",
+  "document": "PREREGISTRATION.md",
+  "rule": {
+    "category": "politics",
+    "volume_min": 250000,
+    "max_event_markets": 25,
+    "max_market_volume": 20000000.0,
+    "spread_rule": 0.02,
+    "shock_config": {
+      "threshold": 0.1,
+      "window_min": 60,
+      "min_shock_usd": 1000.0,
+      "min_shock_trades": 5,
+      "p_lo": 0.05,
+      "p_hi": 0.95,
+      "cooldown_min": 360,
+      "min_hours_to_end": 24.0,
+      "baseline_days": 7.0,
+      "baseline_min_minutes": 1440,
+      "keep_pre_min": 120,
+      "keep_post_min": 4320
+    },
+    "exec_config": {
+      "latency_min": 1,
+      "default_spread": 0.02,
+      "min_spread": 0.01,
+      "max_spread": 0.1,
+      "quote_fresh_min": 2,
+      "spread_lookback_min": 60,
+      "slippage": 0.0,
+      "fee_rate": 0.0,
+      "stake_usd": 100.0
+    },
+    "hold_min": 360,
+    "size": 100,
+    "window_days": 28
+  },
+  "primary": [
+    "quoted YES spread at the entry snapshot vs estimated spread at detection (rule-passing shocks)",
+    "mean net P&L per contract, 100 contracts walked through the book, fee feeSchedule.rate*p*(1-p); success = mean > 0 and event-clustered t > 1.96"
+  ],
+  "commitment": "No changes to the rule, costs, universe or window after the first snapshot."
+}
