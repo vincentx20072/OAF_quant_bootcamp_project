@@ -1,0 +1,12 @@
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+outputs/
+.env
+.env.*
+!.env.example
+.DS_Store
+# price cache: public repo, so Yahoo data is not redistributed
+data/cache/*.csv.gz

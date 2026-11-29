@@ -1,47 +1,99 @@
-# Project: Overnight vs Intraday (OAF Quant Bootcamp — mini-project)
+# Fading the Shock: shared brief for every Claude session
 
-## Core Concept
-1. Download adjusted daily Open/Close for the universe with yfinance; cache to data/cache/.
-2. Split each daily log return into overnight log(O_t/C_{t-1}) and intraday log(C_t/O_t).
-3. Report annualised mean, volatility and Sharpe for each half; yearly overnight-minus-intraday gap.
-4. Factor ETFs (MTUM, VLUE, USMV, QUAL, IWM) minus SPY, split the same way, from their common start.
-5. Strategies: all-day blend; MTUM-SPY overnight only; other-four-SPY intraday only; switching (MTUM-SPY overnight, others-SPY intraday).
-6. Costs: net of 0/1/2/5 bp per trade; break-even bp.
-7. Write outputs/figures/*.png and outputs/results.json; the deck uses only these.
+You are helping one of four students (P1-P4) who are building this project **at the
+same time**. Each person runs their own Claude session in this repo. Sessions never
+talk to each other: they coordinate only through this file, the data contract in
+`src/fts/schemas.py`, and the tests. Ask the person which role they are (P1-P4) if
+they haven't said.
 
-## Target Bounties (Do Not Deviate From Stack)
-- Data: yfinance, `auto_adjust=True` (dividend-adjusted Open and Close). Never unadjusted prices.
-- Returns: natural-log returns everywhere; annualise with 252 trading days; Sharpe = mean/std * sqrt(252), risk-free rate 0.
-- Universe constants live in src/oi/contract.py only.
-- Momentum (P2): 12-1 signal, month-end ranking, terciles, equal weight, one-month hold.
-- Charts: matplotlib only.
+## The project
 
-## Tech Stack
-Python 3.11+, pandas, numpy, matplotlib, yfinance, pytest. Package `oi` in src/ layout, installed with `pip install -e ".[dev]"`.
+We test whether a large, sudden probability shock on one leg of a multi-outcome
+Polymarket event reverts more often when the other legs do not move with it (an
+"incoherent" shock). Real news reprices all legs; a single uninformed order moves one
+book. Arbitrage bots restore the event sum within minutes, so coherence is measured
+early (5 min) and checked against how the sum is later restored.
 
-## Directory Structure & Ownership Boundaries
-- src/oi/contract.py [Dev 1: lead] — shared types: Prices, SplitReturns, StatsRow, StrategyResult, CostSweep; constants MARKET, INDEX_ETFS, SECTOR_ETFS, FACTOR_ETFS, STOCKS, UNIVERSE, TRADING_DAYS, COST_BPS. Changes only via an announced CONTRACT comment.
-- src/oi/data.py [Dev 1: lead] — load_prices(), synthetic_prices(), cache read/write.
-- src/oi/decompose.py [Dev 1: lead] — split_returns(), cumulative(), gap_by_year(), equal_weight().
-- src/oi/metrics.py [Dev 1: lead] — annualised_stats(), summary().
-- src/oi/momentum.py [Dev 2: momentum] — momentum_signal(), wml_weights(), wml_split().
-- src/oi/factors.py [Dev 3: factors & strategy] — common_start(), excess_split().
-- src/oi/strategy.py [Dev 3: factors & strategy] — run_all(), cost_sweep(), breakeven_bp().
-- src/oi/plots.py [Dev 4: charts & deck] — plot_cumulative(), plot_gap_by_year(), plot_factor_bars(), plot_strategies(), plot_costs().
-- scripts/run_all.py [Dev 1: lead] — pipeline entry point; `--synthetic` for offline.
-- tests/test_<module>.py — owned by the module's owner.
-- deck/ [Dev 4] — deck exports and speaker notes.
-- data/cache/ — cached prices; outputs/ — generated, gitignored.
+## Definitions (parameters are in config.yaml; never hard-code them)
 
-## Environment Variables
-None required. Optional: OI_DATA_DIR (cache folder), OI_START (YYYY-MM-DD). None are secret.
+- **Universe:** Polymarket `neg_risk` events (mutually exclusive; exactly one leg pays
+  $1) with 3+ legs over a volume filter. Event sums include placeholder and "Other" legs.
+- **Prices:** true mids, (best bid + best ask) / 2. Polymarket's displayed price switches
+  to the last trade when the spread is above 10 cents, so it is never used as a mid.
+- **Shock** on leg i at minute t0: |change in log-odds z over 60 min| > k AND
+  |change in p| >= 3pp, with p inside [3%, 97%], not in the last 48 h before resolution,
+  one per leg per 6 h cool-down. z = ln(p / (1 - p)).
+- **Onset tau:** the minute with the largest one-minute |change in z| in [t0 - 60, t0].
+  All changes are measured from tau - 1.
+- **CR_h** = -(sum over other legs j with p_j >= 3% of change in p_j) / (change in p_i),
+  for h in {1, 5, 15, 60} min after tau. Missing if the shocked leg is back within 1pp.
+  CR_5 is the trading signal.
+- **Event sum** S(t) = sum of mids; band W = sum of asks - sum of bids; E_h = change in S / (W / 2).
+- **Restoration share R** (ex post; a label, never a trading input): with D(t) = S(t) - S(tau - 1),
+  t_pk = argmax |D| in [tau, tau + 15 min], t_end = first minute after t_pk with |D| < 25%
+  of its peak (cap 6 h): R = change in p_i / change in D between t_pk and t_end.
+  Missing if |D| never exceeds 1pp.
+- **Arbitrage bundle:** one wallet buying the same token (all YES or all NO) on >= 80% of
+  an event's legs within one tx or 2 blocks. **Flow coherence FC_h** = CR_h computed from
+  non-arb net signed YES-equivalent volume instead of price changes.
+- **Exhaustion:** first 10-min window after t0 with volume >= the shock window's median
+  10-min volume and |change in z| < 0.1k; none within 3 h means missing.
+- **Strategies (entry):** A at t0; A5 at max(t0, tau + 5 min); B at t0 + 30 min;
+  C at exhaustion; E at max(t0, tau + 5 min) only if CR_5 < threshold; F at exhaustion
+  only if CR_5 < threshold.
+- **Exits (all strategies), first to hit:** 6 h horizon; target = 50% of the shock
+  retraced; stop = shock extends a further 0.5x; confirm = linked legs move >= 5pp in
+  total in the shock's direction after entry; resolution.
+- **Execution:** fade an up-shock by buying NO (pay 1 - YES bid), a down-shock by buying
+  YES (pay the YES ask); exit at the bid of the token held. Fees as in force at the
+  trade's date and category; size <= 25% of visible depth; report 1x, 2x, 3x costs.
 
-## Hard Rules
-1. 20 man-hours total for the whole group; cut P2 first.
-2. Free data only; 10–50 tickers; one market (US).
-3. No look-ahead: signals use only data up to the previous close.
-4. Deck 5–8 slides, ~5 minutes, sent the day before (Wed 2 Dec).
-5. Every number in the deck comes from outputs/results.json at tag v1-numbers.
+## How four people work at once
 
-## Immediate Next Step
-Scaffold: write src/oi/contract.py with complete types and constants, add working stubs for every module, scripts/run_all.py --synthetic producing results.json, tests for each module, README with install/run. `pip install -e ".[dev]"`, `python -m compileall -q src` and `python -m pytest -q` must pass.
+1. **Everyone reads and writes through `fts.io`:** `load("prices")`, `save(df, "shocks")`.
+   While `config.yaml` says `data.source: synthetic`, `load()` serves synthetic tables
+   from `src/fts/synthetic.py`, including a fake shocks table (so P3 needn't wait for
+   P2) and fake trade logs (so P4 needn't wait for P3). At gate G1, P1 flips the source
+   to `real` and nobody else changes code.
+2. **Your target is your acceptance test file.** `tests/acceptance/test_pN_*.py` is
+   skipped while your functions raise `NotImplementedError` and must pass when you're
+   done. Don't edit another role's acceptance tests; if one looks wrong, tell the team.
+3. **Ownership: only edit your own folder** (plus new test files of your own):
+
+   | Role | Folder | Acceptance tests |
+   | --- | --- | --- |
+   | P1 Data | `src/fts/data/` | `tests/acceptance/test_p1_data.py` |
+   | P2 Signals | `src/fts/signals/` | `tests/acceptance/test_p2_signals.py` |
+   | P3 Backtest | `src/fts/backtest/` | `tests/acceptance/test_p3_backtest.py` |
+   | P4 Evaluation | `src/fts/evaluation/` | `tests/acceptance/test_p4_evaluation.py` |
+
+4. **Shared files change only with all four agreeing**, in a separate pull request:
+   `CLAUDE.md`, `config.yaml` keys (values are fine to tune locally), `src/fts/schemas.py`,
+   `src/fts/synthetic.py`, `src/fts/io.py`, `tests/test_contract.py`.
+5. **Never wait.** If you need something another role hasn't built, build against the
+   synthetic stand-in, or propose an addition to `synthetic.py`. Don't copy another
+   role's half-finished code.
+6. **Git:** one branch per person (`p1-data`, `p2-signals`, ...). Merge to `main` at
+   least once a day; `pytest` must pass on `main` (skips are fine, failures are not).
+   Pull `main` every morning.
+
+## Rules for Claude
+
+- Python 3.11+, pandas, numpy, pyarrow, pytest. Run `pytest -q` after every change and
+  report the result.
+- Every parameter comes from `config.yaml` via `fts.io.load_config()`. No magic numbers.
+- **The test period is sealed.** Never load, plot or summarise data after
+  `evaluation.train_end` unless `evaluation.params_locked` is true and the git tag
+  `params-locked` exists.
+- **No look-ahead.** An entry rule may read only `fts.schemas.available_columns(minutes after tau)`.
+  R, t_pk and t_end are labels for analysis only.
+- Don't invent Polymarket or Dune endpoints, field names, fee formulas or paper titles.
+  If unsure, say so and write a small probe script to check.
+- Work in small steps: say what you'll do, write the code and its tests, run them,
+  report. Flag anything in the design that looks wrong or leaks future information.
+
+## Gates
+
+- **G1 (day 5) data frozen:** P1 publishes `data/real/v1/` and flips `data.source: real`.
+- **G2 (day 6) shock table frozen:** P2 saves `shocks`; go/no-go needs >= 100 shocks with valid CR_5 in the training period.
+- **G3 (day 8) parameters locked:** P4 sets `params_locked: true` and tags `params-locked`. The test set opens once, on day 9.
