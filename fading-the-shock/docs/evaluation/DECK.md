@@ -1,5 +1,10 @@
 # Deck plan and literature (P4)
 
+> **Update 29 Nov:** Vince's finished analysis (`full-analysis/`) already has an 18-slide
+> deck. P4's audit of it, and the fixes it needs, are in [REVIEW.md](REVIEW.md). The
+> outline below was written for the starter pipeline. Its H1–H4 slide (7) still applies:
+> REVIEW.md section 3 answers it from the full analysis.
+
 Every number on a slide comes from `data/out/real/results_<period>/` or P2's event-study
 output. Nothing is typed in by hand. Train-period numbers are labelled "train"; the
 test and hold-out numbers are shown as they come out, including if they're worse.
@@ -35,7 +40,8 @@ Prediction markets and their biases
   Misperceptions?", *Journal of Political Economy*. Why low probabilities are overpriced.
   Relevant to our 3% / 97% exclusions and to shocks on long-shot legs.
 - Rothschild & Sethi (2016), "Trading Strategies and Market Microstructure: Evidence from
-  a Prediction Market", *Journal of Prediction Markets*. One large trader moved a single
+  a Prediction Market", *Algorithmic Finance* (as in the team deck; an earlier version of
+  this file said *Journal of Prediction Markets*, so check the venue). One large trader moved a single
   Intrade contract away from related markets: the closest precedent for an "incoherent"
   shock.
 

@@ -93,11 +93,10 @@ log was run at 1× and that `costs_pp` holds every cost that scales with the mul
 
 ## Open questions for the team
 
-1. **P3: what's in `costs_pp`?** For the cost multiples to be right, it should be
-   *all* trading costs measured from the mid:
-   (entry price − mid at entry) + (mid at exit − exit price) + fees. Then
-   `pnl_pp + costs_pp` is the gross mid-to-mid return. If it's fees only, the spread
-   (already inside `entry_px`/`exit_px`) won't scale at 2× and 3×.
+1. ~~**P3: what's in `costs_pp`?**~~ **Resolved (29 Nov):** P3's engine defines it as
+   the half-spreads paid at entry and exit plus fees, at 1×, with entry and exit times
+   independent of the cost multiple. That's exactly what `cost_sensitivity` assumes.
+   Checked end to end on synthetic data (REVIEW.md section 4).
 2. **Proposed config keys (shared file, needs agreement):** `evaluation.alpha: 0.05`,
    `evaluation.train_frac: 0.7`, `evaluation.n_variants` (filled in at G3). They're
    function arguments for now.
