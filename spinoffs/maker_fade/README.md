@@ -7,8 +7,9 @@ the price we would fade at, and see whether the fills make money.
 
 ## Design (written before any results were looked at)
 
-**Sample.** The 210 shocks cached by `news_link` (57 legs, mostly politics, events ending
-Apr–Nov 2026, detected with the full analysis's default `ShockConfig`). This is development data:
+**Sample.** The shocks cached by `news_link` (210 on 57 legs when this was written; see Results
+for the sample actually run), mostly politics, events ending Apr–Nov 2026, detected with the
+full analysis's default `ShockConfig`. This is development data:
 it overlaps the period of the full analysis's blind test 2, so nothing here counts as a blind test.
 
 **Baseline.** Strategy A, run with the full analysis's own `simulate_trade` on the same shocks:
@@ -58,3 +59,43 @@ python spinoffs/maker_fade/maker_fade.py run    # simulate; writes results/ and 
 ```
 
 Needs `spinoffs/news_link/cache/` (run news_link's `universe`, `trades` and `shocks` stages first).
+
+## Results (2026-11-29, development data)
+
+**Sample actually run.** 298 shocks on 84 legs in 46 events. Between writing the design and running it,
+another session re-ran `news_link`'s shocks stage and the cache grew from 210 to 298 shocks. Nothing
+was chosen from results. Fee rates (each market's `feeSchedule.rate`): 1% on 168 shocks, 0 on 80, 5% on 50.
+
+**Verdict: the maker fade doesn't work. Adverse selection eats the spread it earns.**
+
+| | Trades | Fill rate | Mean, c/share | Clustered t |
+|---|---|---|---|---|
+| Strategy A (taker), all shocks | 298 | — | −1.10 | −1.50 |
+| **Maker, primary** (1c, 60 min, `through`) | 160 | 54% | **−1.08** | −0.94 |
+| Maker, best of the 24 variants (2c, 60 min) | 137 | 46% | −0.85 | −0.68 |
+| Maker, worst of the 24 variants (0c, 120 min) | 213 | 72% | −1.99 | −2.28 |
+
+- **All 24 variants are negative** (−0.85 to −1.99c). Full table: [results/grid.csv](results/grid.csv).
+- **Adverse selection is large.** For the primary variant, Strategy A earns **−3.2c** on the shocks where
+  the maker gets filled and **+1.3c** on the shocks where it doesn't. The resting order fills when the
+  shock keeps going and misses the ones that revert. The same split holds in every variant
+  (`A_on_filled_c` vs `A_on_unfilled_c`).
+- **A free exit wouldn't save it.** Six hours after the fill, the last price has moved +0.08c
+  in the fade's favour from the fill price (`markout_360_c`; best variant +0.30c). Fills lose 0.82c
+  before fees after paying the exit spread, and fees cost about 0.26c more.
+- **The fill rule barely matters.** `touch` and `through` give nearly the same results, because almost
+  every fill comes from a print through the level. So the unknown queue position isn't driving the result.
+- The median fill is slightly positive (+0.58c, 53% winners) while the mean is negative: fills lose
+  through a tail of shocks that kept going.
+
+**Caveats.** 46 events is a small sample, the exits use a spread estimated from trades (as in the full
+analysis), and this is the same period as blind test 2. A different shock definition or category could
+behave differently, but the mechanism here (fills select the continuing shocks) is generic.
+
+**What would change the conclusion.** A signal that predicts *which* shocks revert, used to decide
+whether to post at all. That's the job of the coherence signal (CR_5) and of `news_link`; the maker
+mechanics alone add nothing.
+
+Code checks: `python -m pytest spinoffs/maker_fade -q` (5 fill-rule tests). An early version of the
+`touch` rule didn't count a print through the level as a fill. It was fixed before this write-up and
+doesn't affect the primary variant, which uses `through`.
