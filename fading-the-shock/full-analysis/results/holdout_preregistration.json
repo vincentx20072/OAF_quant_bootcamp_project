@@ -1,0 +1,20 @@
+{
+  "registered_at_utc": "2026-11-27T19:17:12.997711+00:00",
+  "sample": "Politics + general-interest ('other') markets from the non-sports universe (resolved binary, volume >= $250k, ending 2024-01..2026-11). Whole events only, drawn at random (seed 11), excluding every event with ANY market already downloaded in this project. Largest market in event <= $20M, <= 25 markets per event, ~1,500 markets.",
+  "shock_definition": "Broad-study settings: >= 10pp move vs 60-min extreme, >= $1,000 and >= 5 trades during the move, post-shock price in [0.05, 0.95], one shock per market per 6h, no shocks < 24h before scheduled end.",
+  "strategy": "A: fade the shock, signal at detection minute, fill at the next minute, exit after 6 hours.",
+  "costs": "Cross the estimated spread on entry and exit (trade-based estimate clipped to 1-10c) plus Polymarket taker fee feeRate*p*(1-p) per side, feeRate = takerBaseFee/1e5 where feesEnabled, else 0.",
+  "filters": [
+    "estimated spread at the DETECTION minute <= 2c",
+    "shock duration <= 15 minutes (fast spike)",
+    "more than 7 days (168h) to the scheduled end date"
+  ],
+  "primary_metric": "mean net PnL per contract (pp) over all trades passing all three filters",
+  "success_criterion": "mean > 0 AND event-clustered t-stat > 1.65 (one-sided 5%)",
+  "secondary": [
+    "win rate",
+    "annualised Sharpe (100 contracts per trade)",
+    "ablations: drop each filter in turn; unfiltered A; politics vs other separately"
+  ],
+  "commitment": "No changes to the rule, costs or sample after holdout data is downloaded."
+}

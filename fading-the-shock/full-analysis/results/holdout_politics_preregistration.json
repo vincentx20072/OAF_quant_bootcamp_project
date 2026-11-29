@@ -1,0 +1,22 @@
+{
+  "registered_at_utc": "2026-11-27T20:08:22.470045+00:00",
+  "test_number": 2,
+  "prior_tests": "Holdout #1 (politics + other, three filters) FAILED: -0.67pp, clustered t -0.49, n=168.",
+  "sample": "ALL politics events (category_guess == 'politics', resolved binary, volume >= $250k, ending 2024-01..2026-11) with largest market <= $20M and <= 25 markets, excluding every event with ANY market already downloaded in this project (broad sample, holdout #1, niches).",
+  "shock_definition": "Identical to the broad study and holdout #1.",
+  "strategy": "A: fade the shock, signal at detection minute, fill at the next minute, exit after 6 hours.",
+  "costs": "Identical to holdout #1: estimated spread crossed both ways + taker fee where feesEnabled.",
+  "filters": [
+    "estimated spread at the DETECTION minute <= 2c"
+  ],
+  "primary_metric": "mean net PnL per contract (pp) over all trades passing the filter",
+  "success_criterion": "mean > 0 AND event-clustered t-stat > 1.96 (one-sided 2.5% = 5% Bonferroni-split over the two holdout tests). Also reported: whether t > 1.65.",
+  "secondary": [
+    "win rate",
+    "annualised Sharpe (100 contracts per trade)",
+    "unfiltered A (net)",
+    "gross A (zero cost)",
+    "filter result by end-date year"
+  ],
+  "commitment": "No changes to the rule, costs or sample after this sample is downloaded."
+}

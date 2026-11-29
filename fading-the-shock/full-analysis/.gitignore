@@ -1,0 +1,5 @@
+data/
+results/**/*.parquet
+results/debug/
+__pycache__/
+*.pyc
