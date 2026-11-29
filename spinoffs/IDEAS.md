@@ -40,6 +40,7 @@ claimed in the table below, in your first commit, so two agents don't build the 
 | 4 | Who causes shocks (wallet-level) | — | Open |
 | 5 | Why the edge is shrinking | — | Open |
 | 6 | Polymarket vs Kalshi | — | Open |
+| 7 | Weather measurement-day shocks vs station observation times | — | Open |
 
 ## The ideas
 
@@ -80,7 +81,9 @@ clock with no news matching. Label each weather shock by the minutes since the l
 available, and compare bounce sizes. The weather sample (57 cities) is in `full-analysis/`.
 
 **Pitfall.** Run times aren't when the data becomes public. Probe a forecast source (e.g. Open-Meteo)
-for actual availability times before relying on them.
+for actual availability times before relying on them. Also, HRRR runs every hour and traders watch
+several models (GFS, ECMWF, HRRR, NBM), so "between runs" may be blurry for forecast-phase shocks. Idea 7
+is a sharper version for measurement-day shocks.
 
 ### 4. Who causes shocks (wallet-level)
 
@@ -91,6 +94,28 @@ with a good track record?
 look-ahead), then split shocks by who traded most of the shock's volume. This is a wallet-level
 version of flow coherence (FC_h in CLAUDE.md), and it overlaps with P2's arbitrage-bundle detection.
 
+**Why it's promising.** Strategies D (price impact) and E (cross-market confirmation) were indirect
+guesses at "uninformed" shocks, and both did worse. Wallet identity measures it directly. Weather A is
++3.6c before costs against ~3c of costs, so a subset of shocks driven by unskilled wallets that bounces
+clearly more than average could be the first rule to clear costs. A null result is still informative
+(informed vs uninformed flow).
+
+**Data (probed 2026-11-29).** Data API v2 `/trades?condition=` returns `proxy_wallet` (plus
+`pseudonym`, `name`) on every row. Each fill is served once, on its taker side, so the wallet is the
+aggressor, i.e. whoever pushed the price. `full-analysis/fading/trades.py` drops the field in
+`fetch_trades_raw`/`normalise`, so trades must be re-fetched keeping it (in the spinoff's own code;
+don't edit `full-analysis/`). The per-wallet history endpoint (trades in *other* markets) has not been
+probed yet. Do that before relying on it; the safe first version scores wallets on their earlier trades
+within the sampled markets only.
+
+**Reuse P2.** `src/fts/signals/core.py` already tags `arb_wallet`s (10+ arbitrage bundles in the
+training period) and removes their trades from flow coherence. Import it read-only rather than
+rebuilding it.
+
+**Pitfall.** Wallets are fragmented, and many shocks may be driven by wallets with too little history
+to score. Have look-ahead-free fallbacks ready: wallet age, count of past trades, and how concentrated
+the shock's volume is in one wallet.
+
 ### 5. Why the edge is shrinking
 
 **Question.** The politics edge fell from +3.1c (2024) to +0.7c (2026). Is that competition?
@@ -98,6 +123,10 @@ version of flow coherence (FC_h in CLAUDE.md), and it overlaps with P2's arbitra
 **Method.** By year: count arbitrage bundles and distinct fast-reacting wallets, and measure how quickly
 event sums are restored after a shock (restoration share R in CLAUDE.md). If competition explains the
 decay, it's a market-efficiency story even without a trading rule.
+
+**Share data with idea 4.** The wallet-tagged trades that idea 4 fetches give the bundle and
+fast-wallet counts by year for free, so it's cheapest to run the two together. With only three years
+(2024–26), treat any trend as suggestive, not proof.
 
 ### 6. Polymarket vs Kalshi
 
@@ -107,3 +136,20 @@ other revert more? It's the coherence idea across venues instead of across legs.
 **Method.** Match events across the venues, pull both price histories, and compute a cross-venue
 coherence ratio. This needs the most setup. Kalshi's API hasn't been probed yet, so start with a
 probe script.
+
+### 7. Weather measurement-day shocks vs station observation times
+
+**Question.** On the measurement day, temperature markets move on station observations, not forecasts.
+Is a shock that lands just after a new observation is published information, and one between
+observations noise? Prediction: between-observation shocks revert more.
+
+**Method.** Airport stations publish routine METAR reports about hourly (often near :51–:56 past the
+hour; special reports come in between). That gives an information clock that is sharper than model runs.
+Restrict to shocks the full analysis labels `measurement_day` (`fading/weather.py`, `shock_phase`). For
+each one, find the resolving station's most recent report before t0, and compare bounce sizes by minutes
+since that report.
+
+**Pitfalls.** Probe an observation archive first to get the actual publication times, and confirm which
+station each market resolves on (from the market rules). Don't assume the report time is when the data
+became public. Measurement-day shocks are a subset of the weather sample, so check the count before
+building anything.
