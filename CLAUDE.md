@@ -3,8 +3,13 @@
 You are helping one of four students (P1-P4) who are building this project **at the
 same time**. Each person runs their own Claude session in this repo. Sessions never
 talk to each other: they coordinate only through this file, the data contract in
-`src/fts/schemas.py`, and the tests. Ask the person which role they are (P1-P4) if
+`main-pipeline/fts/schemas.py`, and the tests. Ask the person which role they are (P1-P4) if
 they haven't said.
+
+**Folders:** `main-pipeline/` is this project (the `fts` package, its tests, scripts and results).
+`niche-research/` is a separate, finished study with its own `fading/` package (proposal
+Strategies A-D on broad, weather, niche and politics samples). `presentation/` holds the deck,
+`spinoffs/` the side projects.
 
 ## The project
 
@@ -52,24 +57,24 @@ early (5 min) and checked against how the sum is later restored.
 
 1. **Everyone reads and writes through `fts.io`:** `load("prices")`, `save(df, "shocks")`.
    While `config.yaml` says `data.source: synthetic`, `load()` serves synthetic tables
-   from `src/fts/synthetic.py`, including a fake shocks table (so P3 needn't wait for
+   from `main-pipeline/fts/synthetic.py`, including a fake shocks table (so P3 needn't wait for
    P2) and fake trade logs (so P4 needn't wait for P3). At gate G1, P1 flips the source
    to `real` and nobody else changes code.
-2. **Your target is your acceptance test file.** `tests/acceptance/test_pN_*.py` is
+2. **Your target is your acceptance test file.** `main-pipeline/tests/acceptance/test_pN_*.py` is
    skipped while your functions raise `NotImplementedError` and must pass when you're
    done. Don't edit another role's acceptance tests; if one looks wrong, tell the team.
 3. **Ownership: only edit your own folder** (plus new test files of your own):
 
    | Role | Folder | Acceptance tests |
    | --- | --- | --- |
-   | P1 Data | `src/fts/data/` | `tests/acceptance/test_p1_data.py` |
-   | P2 Signals | `src/fts/signals/` | `tests/acceptance/test_p2_signals.py` |
-   | P3 Backtest | `src/fts/backtest/` | `tests/acceptance/test_p3_backtest.py` |
-   | P4 Evaluation | `src/fts/evaluation/` | `tests/acceptance/test_p4_evaluation.py` |
+   | P1 Data | `main-pipeline/fts/data/` | `main-pipeline/tests/acceptance/test_p1_data.py` |
+   | P2 Signals | `main-pipeline/fts/signals/` | `main-pipeline/tests/acceptance/test_p2_signals.py` |
+   | P3 Backtest | `main-pipeline/fts/backtest/` | `main-pipeline/tests/acceptance/test_p3_backtest.py` |
+   | P4 Evaluation | `main-pipeline/fts/evaluation/` | `main-pipeline/tests/acceptance/test_p4_evaluation.py` |
 
 4. **Shared files change only with all four agreeing**, in a separate pull request:
-   `CLAUDE.md`, `config.yaml` keys (values are fine to tune locally), `src/fts/schemas.py`,
-   `src/fts/synthetic.py`, `src/fts/io.py`, `tests/test_contract.py`.
+   `CLAUDE.md`, `config.yaml` keys (values are fine to tune locally), `main-pipeline/fts/schemas.py`,
+   `main-pipeline/fts/synthetic.py`, `main-pipeline/fts/io.py`, `main-pipeline/tests/test_contract.py`.
 5. **Never wait.** If you need something another role hasn't built, build against the
    synthetic stand-in, or propose an addition to `synthetic.py`. Don't copy another
    role's half-finished code.

@@ -2,7 +2,7 @@
 
 Done = tests/acceptance/test_p1_data.py passes, then release v1 is published with every
 table passing fts.schemas.validate, and config.yaml gets data.source: real (gate G1).
-Evidence for every endpoint and field used here is in src/fts/data/PROBE_FINDINGS.md.
+Evidence for every endpoint and field used here is in main-pipeline/fts/data/PROBE_FINDINGS.md.
 
 Command line (run from the repo folder):
     python -m fts.data.pipeline probe                 # D1: re-check the API facts

@@ -16,7 +16,7 @@ nothing here is a blind test. The team's `evaluation.train_end` is unset, so no 
 **Data** (see [PROBE.md](PROBE.md)).
 - Per leg: `/v2/trades?condition=`, raw, keeping `proxy_wallet` and `transaction_hash`. Every fill is
   served once, on its taker side, so each wallet is the aggressor. Normalised to Yes space exactly as
-  `full-analysis/fading/trades.py` does (`dir = +1` pushes Yes up).
+  `niche-research/fading/trades.py` does (`dir = +1` pushes Yes up).
 - Per driver wallet: `/v2/trades?user=<wallet>&end=<shock start>`, paging back up to 10 pages
   (10,000 trades). These are the wallet's taker trades in **every** market before the shock began, so
   nothing after the decision time is used.

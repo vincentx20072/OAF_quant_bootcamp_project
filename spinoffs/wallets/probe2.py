@@ -1,7 +1,7 @@
 """Probe 2: time filters and taker-only behaviour of /v2/trades?user=."""
 import sys, collections
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "full-analysis"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "niche-research"))
 from fading.api import DATA_API, get_json
 
 CID = "0x1480b819d03d4b6388d70e848b0384adf38c38d955cb783cdbcf6d4a436dee14"

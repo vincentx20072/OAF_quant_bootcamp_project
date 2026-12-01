@@ -31,7 +31,7 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "full-analysis"))  # Vince's package
+sys.path.insert(0, str(HERE.parents[1] / "niche-research"))  # Vince's package
 
 from fading.api import GAMMA, get_json  # noqa: E402
 from fading.bars import make_bars  # noqa: E402

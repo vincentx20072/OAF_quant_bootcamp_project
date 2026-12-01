@@ -1,6 +1,9 @@
-# Fading the Shock — mean reversion after probability shocks on Polymarket
+# Niche research — fading probability shocks across Polymarket niches
 
-> A completed, self-contained analysis (own `fading/` package, scripts, results and slides). It is separate from the team starter in the parent folder (`src/fts/`, P1–P4) and does not change it.
+> A completed, self-contained research project (own `fading/` package, scripts and results). It tests the proposal's
+> Strategies A–D market by market on a broad sample, weather, four niches (tweet counts, economy, AI, box office) and
+> politics, with two pre-registered blind tests. It is separate from the team's [main pipeline](../main-pipeline/)
+> (`main-pipeline/fts/`, P1–P4) and does not change it. Most of the deck's numbers come from here.
 
 Do large, sudden probability moves (>10pp within an hour) on Polymarket tend to reverse,
 and do trade-flow and liquidity signals improve trading against them?
@@ -110,7 +113,7 @@ daily PnL, max drawdown, holding time. B vs C and C vs D are also compared on th
 
 ## Results (2026-11-29)
 
-Slides: [presentation/Fading_the_Shock.pptx](presentation/Fading_the_Shock.pptx). Eight samples, 10,874 shocks, 6-hour hold, cents per contract.
+Slides: [../presentation/Fading_the_Shock.pptx](../presentation/Fading_the_Shock.pptx). Eight samples, 10,874 shocks, 6-hour hold, cents per contract.
 
 - **The bounce is real.** Before costs, Strategy A is positive in all eight samples (+0.5 to +3.6c; t 4.1 to 8.4 in the four large ones).
 - **Costs eat it.** After the spread and fees, A is negative in all eight (−0.4 to −3.5c). Average spreads paid are ~3c.
@@ -142,5 +145,4 @@ scripts/     fetch_universe -> fetch_trades -> build_shocks -> run_backtest; hol
 tests/       synthetic checks
 data/        cached downloads (gitignored)
 results/     one folder per run tag: summary.csv, paired.csv, config.json (trades.parquet gitignored)
-presentation/ the slide deck
 ```

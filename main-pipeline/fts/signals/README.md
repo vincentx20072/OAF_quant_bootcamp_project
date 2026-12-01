@@ -1,7 +1,7 @@
 # P2 — Signals: status and notes
 
-**Status:** `tests/acceptance/test_p2_signals.py` passes (10/10). Own tests in
-`tests/test_p2_extra.py` (11) cover down-shocks, the 3pp floor, cooldown, the 48 h
+**Status:** `main-pipeline/tests/acceptance/test_p2_signals.py` passes (10/10). Own tests in
+`main-pipeline/tests/test_p2_extra.py` (11) cover down-shocks, the 3pp floor, cooldown, the 48 h
 exclusion, no look-ahead in detection, reverted legs, tail legs, the universe filter,
 the test-period seal and an end-to-end run.
 

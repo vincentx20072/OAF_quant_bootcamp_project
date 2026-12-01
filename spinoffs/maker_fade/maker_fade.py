@@ -5,7 +5,7 @@ Design and pre-registered primary variant: README.md (written before results).
     python spinoffs/maker_fade/maker_fade.py fees   # Gamma feeSchedule per market -> cache/fees.parquet
     python spinoffs/maker_fade/maker_fade.py run    # simulate the grid, write results/, print tables
 
-Prices are in outcome-0 ("Yes") space throughout, as in full-analysis/fading/trades.py:
+Prices are in outcome-0 ("Yes") space throughout, as in niche-research/fading/trades.py:
 dir = +1 means the taker pushed Yes up (bought Yes at the ask). Fading an up-shock = side -1
 (sell Yes / buy No); fading a down-shock = side +1 (buy Yes).
 """
@@ -20,7 +20,7 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-sys.path.insert(0, str(REPO / "full-analysis"))
+sys.path.insert(0, str(REPO / "niche-research"))
 
 from fading.api import GAMMA, get_json  # noqa: E402
 from fading.backtest import simulate_trade  # noqa: E402

@@ -1,10 +1,10 @@
 # Spinoff ideas
 
 Side projects that build on Fading the Shock. Each idea gets its own folder under `spinoffs/`.
-Spinoffs never edit the team's code (`src/fts/`) or the completed analysis (`full-analysis/`);
+Spinoffs never edit the team's code (`main-pipeline/fts/`) or the completed analysis (`niche-research/`);
 they import from them read-only, like `news_link/` does.
 
-**Before you start one:** read the results section of [full-analysis/README.md](../full-analysis/README.md)
+**Before you start one:** read the results section of [niche-research/README.md](../niche-research/README.md)
 and the threats in [docs/evaluation/REVIEW.md](../docs/evaluation/REVIEW.md). Mark the idea as
 claimed in the table below, in your first commit, so two agents don't build the same thing.
 
@@ -22,7 +22,7 @@ claimed in the table below, in your first commit, so two agents don't build the 
 ## Rules that still apply
 
 - **No look-ahead.** A decision at time t may use only data up to t.
-- **The team's test period is sealed** (CLAUDE.md). Spinoffs work on the full-analysis samples or on
+- **The team's test period is sealed** (CLAUDE.md). Spinoffs work on the niche-research samples or on
   data collected live from now on, never on the team's sealed test set.
 - Don't invent Polymarket, Kalshi or other API endpoints or field names. If unsure, write a small
   probe script first and record what you found.
@@ -65,7 +65,7 @@ the two. Fees differ for makers and takers (PROBE_FINDINGS.md: takers only), so 
 **Question.** Do live politics books really quote ≤ 2c at the moment a shock fires? Blind test 2's
 edge exists only if they do (REVIEW.md, threat 1).
 
-**Method.** Run P1's `record_books` (`src/fts/data/pipeline.py`) on politics markets for two to four
+**Method.** Run P1's `record_books` (`main-pipeline/fts/data/pipeline.py`) on politics markets for two to four
 weeks. Detect shocks live from the recorded mids, log the real quoted spread and depth at detection,
 and paper-trade the blind-test-2 rule forward. Write the rule down before recording starts.
 
@@ -78,7 +78,7 @@ information, and one between runs noise? Prediction: between-run shocks revert m
 
 **Method.** Model runs come on a fixed schedule (00z/06z/12z/18z), which gives an objective information
 clock with no news matching. Label each weather shock by the minutes since the last run's data became
-available, and compare bounce sizes. The weather sample (57 cities) is in `full-analysis/`.
+available, and compare bounce sizes. The weather sample (57 cities) is in `niche-research/`.
 
 **Pitfall.** Run times aren't when the data becomes public. Probe a forecast source (e.g. Open-Meteo)
 for actual availability times before relying on them. Also, HRRR runs every hour and traders watch
@@ -102,13 +102,13 @@ clearly more than average could be the first rule to clear costs. A null result 
 
 **Data (probed 2026-11-29).** Data API v2 `/trades?condition=` returns `proxy_wallet` (plus
 `pseudonym`, `name`) on every row. Each fill is served once, on its taker side, so the wallet is the
-aggressor, i.e. whoever pushed the price. `full-analysis/fading/trades.py` drops the field in
+aggressor, i.e. whoever pushed the price. `niche-research/fading/trades.py` drops the field in
 `fetch_trades_raw`/`normalise`, so trades must be re-fetched keeping it (in the spinoff's own code;
-don't edit `full-analysis/`). The per-wallet history endpoint (trades in *other* markets) has not been
+don't edit `niche-research/`). The per-wallet history endpoint (trades in *other* markets) has not been
 probed yet. Do that before relying on it; the safe first version scores wallets on their earlier trades
 within the sampled markets only.
 
-**Reuse P2.** `src/fts/signals/core.py` already tags `arb_wallet`s (10+ arbitrage bundles in the
+**Reuse P2.** `main-pipeline/fts/signals/core.py` already tags `arb_wallet`s (10+ arbitrage bundles in the
 training period) and removes their trades from flow coherence. Import it read-only rather than
 rebuilding it.
 

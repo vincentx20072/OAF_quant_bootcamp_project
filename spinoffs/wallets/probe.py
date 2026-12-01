@@ -1,7 +1,7 @@
 """Probe: what the Data API gives per wallet. Findings go in PROBE.md."""
 import sys, json
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "full-analysis"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "niche-research"))
 import requests
 from fading.api import DATA_API
 

@@ -1,0 +1,14 @@
+{
+ "sample": "250 random neg-risk events (3+ legs, >= $50k volume, <= $20M) with scheduled end in 2024; seed 0",
+ "events_with_shocks": 167,
+ "shocks": 3580,
+ "valid_cr5": 3326,
+ "incoherent_cr5_below": 0.3,
+ "n_incoherent": 2653,
+ "n_coherent": 673,
+ "share_valid_cr5_with_no_sibling_trades_5min": 0.375,
+ "exhaustion_found_share": 0.961,
+ "fill_delay_s": 60,
+ "train_end": "2024-12-31 23:59",
+ "spreads": "live order-book snapshot 30 Nov 2026, books with spread > 10c dropped; fees 0 (2024)"
+}

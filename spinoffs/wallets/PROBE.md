@@ -4,7 +4,7 @@ Scripts: [probe.py](probe.py), [probe2.py](probe2.py).
 
 1. **`/v2/trades?condition=`** rows carry `proxy_wallet`, `pseudonym`, `name`, `bio`, `profile_image`,
    `transaction_hash`, `side`, `outcome_index`, `price`, `size`, `timestamp`, `token_id`, `condition_id`.
-   `full-analysis/fading/trades.py` keeps only `timestamp, side, outcome_index, price, size, token_id,
+   `niche-research/fading/trades.py` keeps only `timestamp, side, outcome_index, price, size, token_id,
    transaction_hash`, so the wallet is dropped there.
 2. **`/v2/trades?user=<proxy_wallet>`** works: it returns that wallet's trades in every market, newest
    first, with cursor pagination (`pagination.next_cursor`, `has_more`).

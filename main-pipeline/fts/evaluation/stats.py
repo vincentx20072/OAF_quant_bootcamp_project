@@ -1,6 +1,6 @@
 """P4 — Evaluation. Owner: P4. Train/test protocol and statistics.
 
-Done = tests/acceptance/test_p4_evaluation.py passes on the fake trade logs.
+Done = main-pipeline/tests/acceptance/test_p4_evaluation.py passes on the fake trade logs.
 
 Periods (E1). The three periods are disjoint:
 - train:   ts <= train_end, hold-out category removed, and rows whose outcome is only

@@ -34,7 +34,7 @@ are in [CLAUDE.md](CLAUDE.md). Every parameter is in [config.yaml](config.yaml).
 
 ## What we found
 
-Source: the completed analysis in [`full-analysis/`](full-analysis/) (8 samples, 10,874 shocks,
+Source: the niche research in [`niche-research/`](niche-research/) (8 samples, 10,874 shocks,
 6-hour hold, cents per $1 contract), reviewed by P4 in [docs/evaluation/REVIEW.md](docs/evaluation/REVIEW.md).
 
 | Finding | Number |
@@ -75,28 +75,32 @@ flowchart LR
 
 | Role | Who | Folder | Status |
 | --- | --- | --- | --- |
-| P1 Data | Vince | [`src/fts/data/`](src/fts/data/) | Pipeline, API probe findings, book recorder, sample release |
-| P2 Signals | daran | [`src/fts/signals/`](src/fts/signals/) | Shock detection, onset, CR/E/R/FC metrics |
-| P3 Backtest | Evan | [`src/fts/backtest/`](src/fts/backtest/) | Engine, entry rules, look-ahead guard, runner |
-| P4 Evaluation | myroskaN | [`src/fts/evaluation/`](src/fts/evaluation/) | Train/test seal, clustered stats, H1–H4 table, [review](docs/evaluation/REVIEW.md) |
+| P1 Data | Vince | [`main-pipeline/fts/data/`](main-pipeline/fts/data/) | Pipeline, API probe findings, book recorder, sample release |
+| P2 Signals | daran | [`main-pipeline/fts/signals/`](main-pipeline/fts/signals/) | Shock detection, onset, CR/E/R/FC metrics |
+| P3 Backtest | Evan | [`main-pipeline/fts/backtest/`](main-pipeline/fts/backtest/) | Engine, entry rules, look-ahead guard, runner |
+| P4 Evaluation | myroskaN | [`main-pipeline/fts/evaluation/`](main-pipeline/fts/evaluation/) | Train/test seal, clustered stats, H1–H4 table, [review](docs/evaluation/REVIEW.md) |
 
 **Where things stand:** all four roles' acceptance tests pass (`pytest -q`: 83 passed), but the
 pipeline still runs on **synthetic** data. Gates G1 (real data, `data.source: real`), G2 (frozen
-shock table) and G3 (`params_locked` + git tag) haven't been reached, so the headline results
-above come from `full-analysis/`.
+shock table) and G3 (`params_locked` + git tag) haven't been reached. Its one real-data run (250
+events ending in 2024) is in [`main-pipeline/results/plan_coherence_2024/`](main-pipeline/results/plan_coherence_2024/);
+the other headline results above come from `niche-research/`.
 
 ## What's in this repo
 
 ```
 README.md, CLAUDE.md        this page; the shared brief every Claude session reads
-config.yaml                 every parameter (changing a key needs all four to agree)
-src/fts/                    the team pipeline: io.py, schemas.py (data contract),
-                            synthetic.py, and one folder per role (data, signals, backtest, evaluation)
-tests/                      test_contract.py (shared) + acceptance/test_pN_*.py (each role's definition of done)
-full-analysis/              the completed end-to-end study: own package, scripts, results, 18-slide deck
+config.yaml                 every main-pipeline parameter (changing a key needs all four to agree)
+main-pipeline/              MAIN PIPELINE: the team's P1-P4 project
+  fts/                      io.py, schemas.py (data contract), synthetic.py, one folder per role
+  tests/                    test_contract.py (shared) + acceptance/test_pN_*.py (each role's definition of done)
+  scripts/, results/        real-data runs (plan_coherence_2024: the 2024 coherence test, deck slides 12 and 18)
+niche-research/             NICHE RESEARCH: proposal Strategies A-D market by market on broad, weather,
+                            niche and politics samples, two blind tests; own package, scripts, results
+presentation/               the deck (Fading_the_Shock.pptx), drawing on both
 docs/                       project plan (PDF) and P4's evaluation protocol, review and deck notes
 spinoffs/                   side projects built on the results; status in spinoffs/IDEAS.md
-overnight-intraday/         earlier, separate mini-project (US stocks: overnight vs intraday returns)
+overnight-intraday[archive]/  earlier, separate mini-project (US stocks: overnight vs intraday returns)
 ```
 
 **Spinoffs** ([full list and status](spinoffs/IDEAS.md)):
@@ -117,8 +121,8 @@ pytest -q                          # 83 tests, all passing on synthetic data
 python -m fts.backtest.run         # P3: run every strategy, save one combined trade log
 ```
 
-The full analysis has its own setup and scripts: see [full-analysis/README.md](full-analysis/README.md).
-The overnight vs intraday project: see [overnight-intraday/README.md](overnight-intraday/README.md).
+The niche research has its own setup and scripts: see [niche-research/README.md](niche-research/README.md).
+The overnight vs intraday project (archived): see [overnight-intraday[archive]/README.md](overnight-intraday%5Barchive%5D/README.md).
 
 ## Team rules (short version)
 

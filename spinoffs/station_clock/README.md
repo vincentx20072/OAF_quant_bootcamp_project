@@ -27,7 +27,7 @@ between-report shocks should revert more, and that would be a signal for choosin
 --per-quarter 39 --seed 3` (about 3× the README default, to approach the `weather_x3` run's
 ~300 events), then `fetch_trades.py` and `build_shocks.py --dataset weather`, unchanged. Shocks
 are restricted to `shock_phase == "measurement_day"` (local measurement day at the market's city).
-The full analysis's train/test split doesn't apply: spinoffs may use the full-analysis samples, and
+The full analysis's train/test split doesn't apply: spinoffs may use the niche-research samples, and
 everything here is development data.
 
 **Observation features, all known at the shock's onset** (`start_minute`, the first minute of the

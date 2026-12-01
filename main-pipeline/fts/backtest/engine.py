@@ -1,6 +1,6 @@
 """P3 — Backtest. Owner: P3. Turns the shocks table into trade logs.
 
-Done = tests/acceptance/test_p3_backtest.py passes on synthetic prices + the
+Done = main-pipeline/tests/acceptance/test_p3_backtest.py passes on synthetic prices + the
 fake shocks table, then all strategies run on P2's real shocks (training period).
 Rules are in CLAUDE.md; parameters in config.yaml.
 

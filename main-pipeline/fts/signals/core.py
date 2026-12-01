@@ -1,6 +1,6 @@
 """P2 — Signals. Owner: P2. Turns prices + trades into the shocks table.
 
-Done = tests/acceptance/test_p2_signals.py passes on the synthetic events,
+Done = main-pipeline/tests/acceptance/test_p2_signals.py passes on the synthetic events,
 then build_shock_table runs on real data and is saved with fts.io.save(df, "shocks").
 Definitions are in CLAUDE.md and the plan's signal spec; parameters in config.yaml.
 
