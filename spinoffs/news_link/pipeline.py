@@ -189,7 +189,7 @@ def stage_shocks() -> pd.DataFrame:
             continue
         bars = make_bars(tr, ex=ex)
         end_min = int(m["end_date"].timestamp() // 60) if pd.notna(m["end_date"]) else None
-        shocks, _ = detect_shocks(bars, dict(m, end_minute=end_min), scfg)
+        shocks, _ = detect_shocks(bars, dict(m, end_minute=end_min, category_guess=m["category"]), scfg)
         p = bars["p"]
         for s in shocks:
             t = s["t0_minute"]
