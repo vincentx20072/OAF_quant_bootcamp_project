@@ -19,6 +19,12 @@ claimed in the table below, in your first commit, so two agents don't build the 
   (2024 +3.06c, 2025 +1.38c, 2026 +0.66c), and it uses a trade-based spread estimate that may be
   too low by chance (REVIEW.md, threat 1).
 
+- **Who pushed the price matters (wallets/, 2026-12-01).** Shocks driven by a wallet with < 100 prior
+  taker trades earn +2.84c after costs (t 2.50, 64 shocks, 31 events). That was the pre-registered test;
+  everyone else earns −2.17c. It is development data from the blind-test-2 period, so it still needs a blind test.
+- **News is a filter, not a strategy (news_link/, exploratory).** Shocks after a burst of news on the
+  2 days before keep going (−4.5c after costs). No news group clears costs on its own.
+
 ## Rules that still apply
 
 - **No look-ahead.** A decision at time t may use only data up to t.
@@ -33,11 +39,11 @@ claimed in the table below, in your first commit, so two agents don't build the 
 
 | # | Idea | Folder | Status |
 |---|---|---|---|
-| — | Link shocks to news headlines | `news_link/` | Prototype exists |
+| — | Link shocks to news headlines | `news_link/` | Done (exploratory): shocks after a news burst keep going; no group clears costs (see its README) |
 | 1 | Maker fade: post the fade instead of crossing the spread | `maker_fade/` | Done: **doesn't work** (adverse selection; see its README) |
-| 2 | Live order books to check blind test 2 | `live_books/` | **In progress** (claimed 2026-11-29) |
+| 2 | Live order books to check blind test 2 | `live_books/` | **Stalled**: recorder started 2026-11-29 but recorded no books; needs a 28-day window |
 | 3 | Weather shocks vs forecast-model release times | — | Open |
-| 4 | Who causes shocks (wallet-level) | `wallets/` | **In progress** (claimed 2026-11-29, design committed) |
+| 4 | Who causes shocks (wallet-level) | `wallets/` | Done: **pre-registered test passes**. Fresh-wallet shocks +2.84c after costs (t 2.50); development data, needs a blind test |
 | 5 | Why the edge is shrinking | — | Open |
 | 6 | Polymarket vs Kalshi | — | Open |
 | 7 | Weather measurement-day shocks vs station observation times | `station_clock/` | **In progress** (claimed 2026-11-29) |
