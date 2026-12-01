@@ -641,6 +641,8 @@ def evaluate() -> None:
     end = start + pd.Timedelta(days=WINDOW_DAYS)
     if pd.Timestamp.now("UTC") < end + pd.Timedelta(minutes=HOLD_MIN + 10):
         sys.exit(f"the window runs to {end} (+6 h for exits); `eval` runs once, after that. Use `status` until then.")
+    if (RESULTS / "verdict.json").exists():
+        sys.exit("results/verdict.json exists: the pre-registered evaluation has already run once")
     sh = read_shocks()
     sh = sh[pd.to_datetime(sh["t0"]) < end]
     books = load_books(set(sh["token0"].astype(str)))
@@ -662,12 +664,51 @@ def evaluate() -> None:
     print(f"\nRESULT: {'PASS' if passed else 'FAIL'}   (pre-registered {json.loads(PREREG.read_text())['registered_at_utc']})")
 
 
+def notify(title: str, text: str) -> None:
+    """macOS notification; silently skipped elsewhere."""
+    import subprocess
+    safe = lambda s: s.replace("\\", "").replace('"', "'")  # noqa: E731
+    subprocess.run(["osascript", "-e", f'display notification "{safe(text)}" with title "{safe(title)}"'],
+                   check=False, capture_output=True)
+
+
+def daily() -> None:
+    """Run once a day by launchd: health check while recording; the one `eval` once the window has closed."""
+    import contextlib
+    import io as _io
+    state = json.loads(STATE.read_text()) if STATE.exists() else {}
+    if not state:
+        return
+    end = pd.Timestamp(state["recording_started_utc"]) + pd.Timedelta(days=WINDOW_DAYS)
+    due = pd.Timestamp.now("UTC") >= end + pd.Timedelta(minutes=HOLD_MIN + 10)
+    files = sorted(BOOKS.glob("books_*.parquet"))
+    age_h = (time.time() - files[-1].stat().st_mtime) / 3600 if files else np.inf
+    sh = read_shocks()
+    line = (f"{datetime.now(timezone.utc).isoformat(timespec='seconds')} files {len(files)}, last {age_h:.1f} h ago, "
+            f"shocks {len(sh)}, rule-passing {int(sh['rule_pass'].sum()) if len(sh) else 0}")
+    with (CACHE / "daily.log").open("a") as f:
+        f.write(line + "\n")
+    if not due and age_h > 2:
+        notify("live_books: recorder stalled", f"No book file for {age_h:.0f} h. Check cache/recorder.log.")
+    if due and not (RESULTS / "verdict.json").exists():
+        buf = _io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            evaluate()
+        (CACHE / "eval_output.txt").write_text(buf.getvalue())
+        v = json.loads((RESULTS / "verdict.json").read_text())
+        q = v.get("quoted_median_c")
+        notify("live_books: evaluation done",
+               f"{'PASS' if v['passed'] else 'FAIL'}: n={v.get('n_pnl')}, quoted median "
+               f"{'n/a' if q is None else f'{q:.1f}c'}. See spinoffs/live_books/results/.")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["register", "record", "status", "eval"])
+    ap.add_argument("cmd", choices=["register", "record", "status", "eval", "daily"])
     ap.add_argument("--snapshots", type=int, default=None, help="record: stop after N snapshots")
     a = ap.parse_args()
-    {"register": register, "status": status, "eval": evaluate}.get(a.cmd, lambda: record(a.snapshots))()
+    {"register": register, "status": status, "eval": evaluate, "daily": daily}.get(
+        a.cmd, lambda: record(a.snapshots))()
 
 
 if __name__ == "__main__":
