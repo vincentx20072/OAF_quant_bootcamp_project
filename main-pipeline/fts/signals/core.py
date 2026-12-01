@@ -35,6 +35,7 @@ class _Event:
     legs: list[str]
     category: str | None
     end_time: pd.Timestamp
+    sched_end: pd.Timestamp  # scheduled end, known in advance (end_time is the actual close, known only after)
     mid: pd.DataFrame   # index: minute grid, columns: leg_id
     bid: pd.DataFrame
     ask: pd.DataFrame
@@ -62,6 +63,13 @@ def _event_frames(prices: pd.DataFrame, events: pd.DataFrame, cfg: dict) -> dict
     for eid, legs_df in ev.groupby("event_id", sort=False):
         legs = list(legs_df["leg_id"])
         sub = px[px["leg_id"].isin(legs)]
+        end_time = legs_df["end_time"].max() if "end_time" in legs_df else pd.NaT
+        # The 48 h rule must use what a trader knew at the time: the scheduled end. The actual
+        # close (end_time) is often days earlier when news settles an event, and filtering on it
+        # drops exactly the news shocks before an early resolution. Fall back on end_time only
+        # when the events table carries no scheduled_end (e.g. synthetic data).
+        sched = legs_df["scheduled_end"].max() if "scheduled_end" in legs_df else pd.NaT
+        sched_end = sched if pd.notna(sched) else end_time
         if sub.empty:
             continue
         grid = pd.date_range(sub["ts"].min(), sub["ts"].max(), freq="min")
@@ -73,7 +81,8 @@ def _event_frames(prices: pd.DataFrame, events: pd.DataFrame, cfg: dict) -> dict
         out[eid] = _Event(
             event_id=eid, legs=legs,
             category=legs_df["category"].iloc[0] if "category" in legs_df else None,
-            end_time=legs_df["end_time"].max() if "end_time" in legs_df else pd.NaT,
+            end_time=end_time,
+            sched_end=sched_end,
             mid=wide("mid"), bid=wide("bid"), ask=wide("ask"),
         )
     return out
@@ -102,8 +111,8 @@ def _detect(frames: dict[str, _Event], cfg: dict) -> pd.DataFrame:
     rows = []
     for e in frames.values():
         grid = e.mid.index
-        not_late = (np.ones(len(grid), bool) if pd.isna(e.end_time)
-                    else np.asarray(grid <= e.end_time - late))
+        not_late = (np.ones(len(grid), bool) if pd.isna(e.sched_end)
+                    else np.asarray(grid <= e.sched_end - late))
         for leg in e.legs:
             p = e.mid[leg].to_numpy(dtype=float)
             if np.isnan(p).all() or len(p) <= w:
@@ -140,8 +149,8 @@ def _detect(frames: dict[str, _Event], cfg: dict) -> pd.DataFrame:
                     dz=float(z[i0] - z[ipre]), dp=float(p[i0] - p[ipre]),
                     duration_min=int(i0 - itau),
                     n_legs=len(e.legs),
-                    hours_to_resolution=(float((e.end_time - t0) / pd.Timedelta(hours=1))
-                                         if not pd.isna(e.end_time) else np.nan),
+                    hours_to_resolution=(float((e.sched_end - t0) / pd.Timedelta(hours=1))
+                                         if not pd.isna(e.sched_end) else np.nan),
                 ))
                 next_ok = t0 + cooldown
     cols = ["event_id", "leg_id", "category", "t0", "tau", "direction", "p_pre", "dz", "dp",

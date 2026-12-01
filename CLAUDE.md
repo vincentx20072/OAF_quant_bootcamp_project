@@ -26,7 +26,8 @@ early (5 min) and checked against how the sum is later restored.
 - **Prices:** true mids, (best bid + best ask) / 2. Polymarket's displayed price switches
   to the last trade when the spread is above 10 cents, so it is never used as a mid.
 - **Shock** on leg i at minute t0: |change in log-odds z over 60 min| > k AND
-  |change in p| >= 3pp, with p inside [3%, 97%], not in the last 48 h before resolution,
+  |change in p| >= 3pp, with p inside [3%, 97%], not in the last 48 h before the event's scheduled end (known in
+  advance; the actual close is not),
   one per leg per 6 h cool-down. z = ln(p / (1 - p)).
 - **Onset tau:** the minute with the largest one-minute |change in z| in [t0 - 60, t0].
   All changes are measured from tau - 1.

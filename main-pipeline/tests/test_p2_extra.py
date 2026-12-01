@@ -71,6 +71,19 @@ def test_shock_in_last_48h_before_resolution_is_excluded(cfg):
     assert p2.detect_shocks(px, ev, cfg).empty
 
 
+def test_48h_rule_uses_the_scheduled_end_not_the_actual_close(cfg):
+    # Settled early by news: closed 40 h after T0 but scheduled for 200 h. A trader at the
+    # time could not know about the early close, so the shock must be kept.
+    ev, px = _event(_paths(), end_hours=40)
+    ev["scheduled_end"] = T0 + pd.Timedelta(hours=200)
+    assert len(p2.detect_shocks(px, ev, cfg)) == 1
+    # Scheduled to end 40 h after T0 (closed late, as UMA resolution often is): excluded.
+    ev, px = _event(_paths(), end_hours=200)
+    ev["scheduled_end"] = T0 + pd.Timedelta(hours=40)
+    s = p2.detect_shocks(px, ev, cfg)
+    assert s.empty
+
+
 def test_detection_ignores_everything_after_t0(cfg):
     ev, px = _event(_paths())
     a = p2.detect_shocks(px, ev, cfg)
