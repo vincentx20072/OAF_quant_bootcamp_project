@@ -1,0 +1,16 @@
+{
+  "train_end": "2026-03-15 23:59:00",
+  "shocks": 4782,
+  "events": 117,
+  "valid_cr5": 4062,
+  "incoherent": 2956,
+  "trades": 23481,
+  "go_no_go": {
+    "shocks": 4782,
+    "valid_cr5": 4062,
+    "low_cr5": 2956,
+    "events": 117,
+    "slow_shocks": 1803,
+    "go": true
+  }
+}

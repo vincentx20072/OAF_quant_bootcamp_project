@@ -1,0 +1,7 @@
+{
+  "train_end": "2026-06-24 23:59:00",
+  "n_shocks_train": 5058,
+  "n_shocks_test": 2141,
+  "n_valid_cr5_train": null,
+  "straddling_events": 11
+}

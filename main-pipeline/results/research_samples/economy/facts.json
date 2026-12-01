@@ -1,0 +1,16 @@
+{
+  "train_end": "2026-06-24 23:59:00",
+  "shocks": 5058,
+  "events": 145,
+  "valid_cr5": 4774,
+  "incoherent": 3464,
+  "trades": 21013,
+  "go_no_go": {
+    "shocks": 5058,
+    "valid_cr5": 4774,
+    "low_cr5": 3464,
+    "events": 145,
+    "slow_shocks": 968,
+    "go": true
+  }
+}

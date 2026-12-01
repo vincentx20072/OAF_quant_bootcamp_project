@@ -1,0 +1,16 @@
+{
+  "train_end": "2026-07-03 23:59:00",
+  "shocks": 236,
+  "events": 41,
+  "valid_cr5": 222,
+  "incoherent": 175,
+  "trades": 1148,
+  "go_no_go": {
+    "shocks": 236,
+    "valid_cr5": 222,
+    "low_cr5": 175,
+    "events": 41,
+    "slow_shocks": 68,
+    "go": true
+  }
+}
