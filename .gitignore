@@ -7,3 +7,6 @@ __pycache__/
 .env
 # leftover path a running news_link job still writes to; its cache is not tracked
 /fading-the-shock/
+
+# Office lock files (a deck open in PowerPoint)
+~$*
